@@ -81,11 +81,12 @@ def due_reminders() -> list[str]:
 
 def morning_message(reminders: list[str]) -> str:
     texted = "\n".join(reminders) or "none"
-    return ask_claude(
+    message = ask_claude(
         f"Write today's text. Reminders he texted you:\n{texted}",
         "prompt.md",
         f"{CALENDAR}list_calendars,{CALENDAR}list_events",
     )
+    return f"{date.today():%A, %b %d}\n{message}"
 
 
 def main() -> None:
