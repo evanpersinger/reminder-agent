@@ -2,7 +2,7 @@
 
 Texts me each morning with what matters on my Google Calendar. Claude Code reads the calendar and decides what's worth mentioning, and a short Python script sends it through a Telegram bot.
 
-I can also text the bot something like "remind me to email my prof Thursday". It saves that to a "Reminders" calendar, and Thursday's message includes it.
+I can also text the bot something like "remind me to email my prof Thursday". It saves that as a dated note in `reminders.txt`, and Thursday's message includes it. It only ever reads my calendar, it never adds to it.
 
 ## Setup
 
@@ -13,8 +13,6 @@ Needs a Mac, a Telegram account, [uv](https://docs.astral.sh/uv/), and Claude Co
 3. Open the new bot's chat and send it any message. Bots can't message you first.
 4. Open `https://api.telegram.org/bot<token>/getUpdates` in a browser and copy the number after `"chat":{"id":`.
 5. Copy `.env.example` to `.env` and fill in the token and chat ID. Keep the token private, anyone who has it can control the bot.
-6. In Google Calendar, create a calendar named `Reminders`.
-
 ## Run it
 
 Send the text now:
@@ -26,7 +24,7 @@ uv run --env-file .env main.py
 See what it would say without sending anything:
 
 ```bash
-uv run python -c "import main; print(main.ask_claude())"
+uv run python -c "import main; print(main.morning_message(main.due_reminders()))"
 ```
 
 Check for new texts now:
@@ -35,7 +33,7 @@ Check for new texts now:
 uv run --env-file .env inbox.py
 ```
 
-To change what it texts about or how it sounds, edit `prompt.md`. To change how it saves reminders, edit `inbox.md`.
+To change what it texts about or how it sounds, edit `prompt.md`. To change how it saves reminders, edit `inbox.md`. To see, change or delete saved reminders, open `reminders.txt`.
 
 ## Run it on a schedule
 

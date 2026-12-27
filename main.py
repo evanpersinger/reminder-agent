@@ -3,30 +3,30 @@
 import os
 import subprocess
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+ROOT = Path(__file__).parent
+# One reminder per line, like "2026-12-31 email prof". Written by inbox.py.
+REMINDERS = ROOT / "reminders.txt"
 CALENDAR = "mcp__claude_ai_Google_Calendar__"
-READ_ONLY = f"{CALENDAR}list_calendars,{CALENDAR}list_events"
 FAILED = "reminder-agent broke this morning. Check ~/Library/Logs/reminder-agent.log"
 
 
-def ask_claude(
-    message: str = "Write today's text.", prompt: str = "prompt.md", tools: str = READ_ONLY
-) -> str:
+def ask_claude(message: str, prompt: str, tools: str = "") -> str:
     result = subprocess.run(
         [
             "claude",
             "-p",
             f"It is {datetime.now():%A, %B %d, %Y at %H:%M}. {message}",
             "--system-prompt",
-            (Path(__file__).parent / prompt).read_text(),
+            (ROOT / prompt).read_text(),
             "--model",
             "sonnet",
             "--no-session-persistence",
-            # Only the calendar tools passed in are allowed, every other tool is refused.
+            # Only the tools passed in are allowed, every other tool is refused.
             # Without ToolSearch, Claude loads every connected MCP tool upfront (6x the usage).
             "--tools",
             "ToolSearch",
@@ -55,15 +55,38 @@ def send_text(token: str, chat_id: str, message: str) -> None:
     urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30).close()
 
 
+def read_reminders() -> list[str]:
+    lines = REMINDERS.read_text().splitlines() if REMINDERS.exists() else []
+    return [line for line in lines if line.strip()]
+
+
+def due_reminders() -> list[str]:
+    # Includes past dates, so a day my Mac was off doesn't lose anything.
+    return [line for line in read_reminders() if line[:10] <= date.today().isoformat()]
+
+
+def morning_message(reminders: list[str]) -> str:
+    texted = "\n".join(reminders) or "none"
+    return ask_claude(
+        f"Write today's text. Reminders he texted you:\n{texted}",
+        "prompt.md",
+        f"{CALENDAR}list_calendars,{CALENDAR}list_events",
+    )
+
+
 def main() -> None:
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     chat_id = os.environ["TELEGRAM_CHAT_ID"]
+    due = due_reminders()
     try:
-        message = ask_claude()
+        message = morning_message(due)
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr)
         message = FAILED
+        due = []  # They weren't sent, so keep them for tomorrow.
     send_text(token, chat_id, message)
+    if due:
+        REMINDERS.write_text("\n".join(line for line in read_reminders() if line not in due))
 
 
 if __name__ == "__main__":

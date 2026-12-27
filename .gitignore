@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .venv/
 
+# My saved reminders
+reminders.txt
+
 # Secrets
 .env
 *.pem
