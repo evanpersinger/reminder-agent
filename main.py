@@ -44,6 +44,7 @@ def ask_claude(message: str, prompt: str, tools: str = "") -> str:
         capture_output=True,
         text=True,
         timeout=300,
+        check=False,
     )
     if result.returncode != 0 or not result.stdout.strip():
         raise RuntimeError(f"claude exited {result.returncode}: {result.stdout}{result.stderr}")

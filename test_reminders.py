@@ -84,10 +84,10 @@ def test_morning_message_clears_notes_but_keeps_timed_and_future_ones(monkeypatc
     # The first note is left over from a day my Mac was off.
     old, today = f"{at(days=-1)[:10]} buy milk", f"{at()[:10]} do laundry"
     timed, future = f"{at()[:10]} 23:59 call mom", f"{at(days=3)[:10]} email prof"
-    main.REMINDERS.write_text("\n".join([old, today, timed, future]))
+    main.REMINDERS.write_text(f"{old}\n{today}\n{timed}\n{future}")
     monkeypatch.setattr(main, "morning_message", lambda reminders: "\n".join(reminders))
     main.main()
-    assert sent == ["\n".join([old, today, timed])]
+    assert sent == [f"{old}\n{today}\n{timed}"]
     assert main.read_reminders() == [timed, future]
 
 
