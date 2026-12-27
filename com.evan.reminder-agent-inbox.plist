@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.evan.reminder-agent-inbox</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/uv</string>
+        <string>run</string>
+        <string>--directory</string>
+        <string>/Users/evan/Desktop/Projects/reminder-agent</string>
+        <string>--env-file</string>
+        <string>/Users/evan/Desktop/Projects/reminder-agent/.env</string>
+        <string>inbox.py</string>
+    </array>
+
+    <!-- launchd starts with a bare PATH, so point it at claude and uv -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/evan/.local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <!-- Every 5 minutes -->
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/evan/Library/Logs/reminder-agent.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/evan/Library/Logs/reminder-agent.log</string>
+</dict>
+</plist>
