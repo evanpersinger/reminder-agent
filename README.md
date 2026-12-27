@@ -36,6 +36,14 @@ uv run --env-file .env inbox.py
 
 To change what it texts about or how it sounds, edit `prompt.md`. To change how it saves reminders, edit `inbox.md`. To see, change or delete saved reminders, open `reminders.txt`.
 
+## Tests
+
+```bash
+uv run pytest
+```
+
+They use a fake Claude and a fake Telegram, so they're free and never send anything. GitHub Actions runs them on every push.
+
 ## Run it on a schedule
 
 There are two `launchd` jobs:
