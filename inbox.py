@@ -1,4 +1,4 @@
-"""Pick up what I texted the bot, save any reminders in it, and reply."""
+"""Ping me for reminders that are due, then save any new ones I texted the bot."""
 
 import json
 import os
@@ -8,9 +8,22 @@ import sys
 from datetime import date, datetime
 from urllib.request import urlopen
 
-from main import REMINDERS, ask_claude, send_text
+from main import (
+    REMINDERS,
+    alert_time,
+    ask_claude,
+    read_reminders,
+    remove_reminders,
+    send_text,
+)
 
 FAILED = "Couldn't save that. Text it again, or check ~/Library/Logs/reminder-agent.log"
+
+
+def describe(line: str) -> str:
+    if alert := alert_time(line):
+        return f"- {alert:%a %b %d, %-I:%M%p}: {line[17:]}"
+    return f"- {date.fromisoformat(line[:10]):%a %b %d}: {line[11:]}"
 
 
 def save_reminders(message: dict) -> str:
@@ -23,20 +36,28 @@ def save_reminders(message: dict) -> str:
         lines = [line for line in answer.splitlines() if re.match(r"\d{4}-\d{2}-\d{2} \S", line)]
         if not lines:
             return answer
-        saved = [f"- {date.fromisoformat(line[:10]):%a %b %d}: {line[11:]}" for line in lines]
+        reply = "\n".join(["got it:", *map(describe, lines)])
         with REMINDERS.open("a") as file:
             file.write("".join(f"\n{line}" for line in lines))
     except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr)
         return FAILED
-    if min(lines)[:10] <= date.today().isoformat():
-        saved.append("if today's message already went out, you'll get it tomorrow")
-    return "\n".join(["got it:", *saved])
+    return reply
+
+
+def send_due(token: str, chat_id: str) -> None:
+    for line in read_reminders():
+        alert = alert_time(line)
+        if alert and alert <= datetime.now():
+            send_text(token, chat_id, f"reminder: {line[17:]} ({alert:%a %-I:%M%p})")
+            remove_reminders([line])
 
 
 def main() -> None:
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     chat_id = os.environ["TELEGRAM_CHAT_ID"]
+    send_due(token, chat_id)
+
     updates_url = f"https://api.telegram.org/bot{token}/getUpdates"
     with urlopen(updates_url, timeout=30) as response:
         updates = json.load(response)["result"]

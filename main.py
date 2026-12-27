@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 ROOT = Path(__file__).parent
-# One reminder per line, like "2026-12-31 email prof". Written by inbox.py.
+# One reminder per line, like "2026-12-31 email prof" or "2026-12-31 17:00 call dentist".
 REMINDERS = ROOT / "reminders.txt"
 CALENDAR = "mcp__claude_ai_Google_Calendar__"
 FAILED = "reminder-agent broke this morning. Check ~/Library/Logs/reminder-agent.log"
@@ -60,6 +60,19 @@ def read_reminders() -> list[str]:
     return [line for line in lines if line.strip()]
 
 
+def remove_reminders(done: list[str]) -> None:
+    if done:
+        REMINDERS.write_text("\n".join(line for line in read_reminders() if line not in done))
+
+
+def alert_time(line: str) -> datetime | None:
+    """When to ping for a reminder, or None if it only has a date."""
+    try:
+        return datetime.fromisoformat(line[:16])
+    except ValueError:
+        return None
+
+
 def due_reminders() -> list[str]:
     # Includes past dates, so a day my Mac was off doesn't lose anything.
     return [line for line in read_reminders() if line[:10] <= date.today().isoformat()]
@@ -85,8 +98,8 @@ def main() -> None:
         message = FAILED
         due = []  # They weren't sent, so keep them for tomorrow.
     send_text(token, chat_id, message)
-    if due:
-        REMINDERS.write_text("\n".join(line for line in read_reminders() if line not in due))
+    # Ones with a time stay saved, inbox.py still has to ping for them.
+    remove_reminders([line for line in due if not alert_time(line)])
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Texts me each morning with what matters on my Google Calendar. Claude Code reads the calendar and decides what's worth mentioning, and a short Python script sends it through a Telegram bot.
 
-I can also text the bot something like "remind me to email my prof Thursday". It saves that as a dated note in `reminders.txt`, and Thursday's message includes it. It only ever reads my calendar, it never adds to it.
+I can also text the bot something like "remind me to email my prof Thursday". It saves that as a dated note in `reminders.txt`, and Thursday's message includes it. If I give it a time, like "at 5pm" or "in 20 minutes", it also messages me then. It only ever reads my calendar, it never adds to it.
 
 ## Setup
 
@@ -40,7 +40,7 @@ To change what it texts about or how it sounds, edit `prompt.md`. To change how 
 There are two `launchd` jobs:
 
 - `com.evan.reminder-agent` sends the message every morning at 7.
-- `com.evan.reminder-agent-inbox` checks for new texts every minute. It only uses Claude when there is one.
+- `com.evan.reminder-agent-inbox` sends timed reminders and checks for new texts every minute. It only uses Claude when there is one.
 
 The paths in both `.plist` files are absolute, so update them if the folder moves.
 
