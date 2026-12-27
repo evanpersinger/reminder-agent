@@ -13,6 +13,7 @@ Needs a Mac, a Telegram account, [uv](https://docs.astral.sh/uv/), and Claude Co
 3. Open the new bot's chat and send it any message. Bots can't message you first.
 4. Open `https://api.telegram.org/bot<token>/getUpdates` in a browser and copy the number after `"chat":{"id":`.
 5. Copy `.env.example` to `.env` and fill in the token and chat ID. Keep the token private, anyone who has it can control the bot.
+
 ## Run it
 
 Send the text now:
@@ -27,7 +28,7 @@ See what it would say without sending anything:
 uv run python -c "import main; print(main.morning_message(main.due_reminders()))"
 ```
 
-Check for new texts now:
+Send any timed reminders that are due and check for new texts now:
 
 ```bash
 uv run --env-file .env inbox.py
@@ -40,7 +41,7 @@ To change what it texts about or how it sounds, edit `prompt.md`. To change how 
 There are two `launchd` jobs:
 
 - `com.evan.reminder-agent` sends the message every morning at 7.
-- `com.evan.reminder-agent-inbox` sends timed reminders and checks for new texts every minute. It only uses Claude when there is one.
+- `com.evan.reminder-agent-inbox` sends timed reminders and checks for new texts every minute. It only uses Claude when there's a new text.
 
 The paths in both `.plist` files are absolute, so update them if the folder moves.
 
