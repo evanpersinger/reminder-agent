@@ -25,8 +25,9 @@ def ask_claude() -> str:
             "sonnet",
             "--no-session-persistence",
             # Read-only calendar access, every other tool is refused.
+            # Without ToolSearch, Claude loads every connected MCP tool upfront (6x the usage).
             "--tools",
-            "",
+            "ToolSearch",
             "--allowedTools",
             f"{CALENDAR}list_calendars,{CALENDAR}list_events",
             "--permission-mode",
