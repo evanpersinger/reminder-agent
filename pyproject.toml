@@ -4,3 +4,9 @@ version = "0.1.0"
 description = "Messages me each morning with what matters on my calendar, plus reminders I text it"
 requires-python = ">=3.12"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
