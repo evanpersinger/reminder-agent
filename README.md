@@ -28,7 +28,7 @@ uv run python -c "import main; print(main.ask_claude())"
 
 To change what it texts about or how it sounds, edit `prompt.md`.
 
-## Run it every morning at 8
+## Run it every morning at 7
 
 The paths in `com.evan.reminder-agent.plist` are absolute, so update them if the folder moves.
 
@@ -52,4 +52,4 @@ launchctl bootout gui/$(id -u)/com.evan.reminder-agent
 rm ~/Library/LaunchAgents/com.evan.reminder-agent.plist
 ```
 
-If the Mac is asleep at 8, it runs on wake. If it's shut down, that day is skipped. Errors go to `~/Library/Logs/reminder-agent.log`.
+If the Mac is asleep at 7, it runs on wake. If it's shut down, that day is skipped. Errors go to `~/Library/Logs/reminder-agent.log`.
