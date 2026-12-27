@@ -23,9 +23,9 @@
         <string>/Users/evan/.local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
     </dict>
 
-    <!-- Every 5 minutes -->
+    <!-- Every minute -->
     <key>StartInterval</key>
-    <integer>300</integer>
+    <integer>60</integer>
 
     <key>StandardOutPath</key>
     <string>/Users/evan/Library/Logs/reminder-agent.log</string>

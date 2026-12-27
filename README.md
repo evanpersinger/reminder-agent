@@ -40,7 +40,7 @@ To change what it texts about or how it sounds, edit `prompt.md`. To change how 
 There are two `launchd` jobs:
 
 - `com.evan.reminder-agent` sends the message every morning at 7.
-- `com.evan.reminder-agent-inbox` checks for new texts every 5 minutes. It only uses Claude when there is one.
+- `com.evan.reminder-agent-inbox` checks for new texts every minute. It only uses Claude when there is one.
 
 The paths in both `.plist` files are absolute, so update them if the folder moves.
 
