@@ -1,13 +1,16 @@
 # reminder-agent
 
-Texts me each morning with what matters on my Google Calendar. Claude Code reads the calendar and decides what's worth mentioning, and a short Python script sends it as an iMessage.
+Texts me each morning with what matters on my Google Calendar. Claude Code reads the calendar and decides what's worth mentioning, and a short Python script sends it through a Telegram bot.
 
 ## Setup
 
-Needs a Mac signed in to iMessage, [uv](https://docs.astral.sh/uv/), and Claude Code with the Google Calendar connector signed in.
+Needs a Mac, a Telegram account, [uv](https://docs.astral.sh/uv/), and Claude Code with the Google Calendar connector signed in.
 
 1. Run `uv sync`.
-2. Copy `.env.example` to `.env` and set `REMINDER_PHONE` to the number to text, like `+15195550123`.
+2. In Telegram, message `@BotFather`, send `/newbot`, and follow the steps to get a bot token.
+3. Open the new bot's chat and send it any message. Bots can't message you first.
+4. Open `https://api.telegram.org/bot<token>/getUpdates` in a browser and copy the number after `"chat":{"id":`.
+5. Copy `.env.example` to `.env` and fill in the token and chat ID. Keep the token private, anyone who has it can control the bot.
 
 ## Run it
 
