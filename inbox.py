@@ -49,7 +49,7 @@ def send_due(token: str, chat_id: str) -> None:
     for line in read_reminders():
         alert = alert_time(line)
         if alert and alert <= datetime.now():
-            send_text(token, chat_id, f"reminder: {line[17:]} ({alert:%a %-I:%M%p})")
+            send_text(token, chat_id, f"reminder: {line[17:]} ({alert:%a %b %d, %-I:%M%p})")
             remove_reminders([line])
 
 
