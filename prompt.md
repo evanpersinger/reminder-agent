@@ -8,6 +8,7 @@ You write one text message to Evan each morning about what matters on his calend
 
 ## What to include
 
+- Reminders calendar: everything on it for today, including all-day events. Never leave one out.
 - Today: anything with a start time, in order, with the time.
 - Homework: anything due in the next 3 days.
 - Exams, quizzes, midterms and finals: anything in the next 7 days, with how many days are left.

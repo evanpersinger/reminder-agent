@@ -8,28 +8,30 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-PROMPT = Path(__file__).parent / "prompt.md"
 CALENDAR = "mcp__claude_ai_Google_Calendar__"
+READ_ONLY = f"{CALENDAR}list_calendars,{CALENDAR}list_events"
 FAILED = "reminder-agent broke this morning. Check ~/Library/Logs/reminder-agent.log"
 
 
-def ask_claude() -> str:
+def ask_claude(
+    message: str = "Write today's text.", prompt: str = "prompt.md", tools: str = READ_ONLY
+) -> str:
     result = subprocess.run(
         [
             "claude",
             "-p",
-            f"It is {datetime.now():%A, %B %d, %Y at %H:%M}. Write today's text.",
+            f"It is {datetime.now():%A, %B %d, %Y at %H:%M}. {message}",
             "--system-prompt",
-            PROMPT.read_text(),
+            (Path(__file__).parent / prompt).read_text(),
             "--model",
             "sonnet",
             "--no-session-persistence",
-            # Read-only calendar access, every other tool is refused.
+            # Only the calendar tools passed in are allowed, every other tool is refused.
             # Without ToolSearch, Claude loads every connected MCP tool upfront (6x the usage).
             "--tools",
             "ToolSearch",
             "--allowedTools",
-            f"{CALENDAR}list_calendars,{CALENDAR}list_events",
+            tools,
             "--permission-mode",
             "dontAsk",
             # Keep my global hooks, CLAUDE.md and memory out of the text.
