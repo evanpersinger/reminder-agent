@@ -1,22 +1,16 @@
-"""Ask Claude what matters on the calendar today, then text it to me."""
+"""Ask Claude what matters on the calendar today, then send it to me on Telegram."""
 
 import os
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 PROMPT = Path(__file__).parent / "prompt.md"
 CALENDAR = "mcp__claude_ai_Google_Calendar__"
 FAILED = "reminder-agent broke this morning. Check ~/Library/Logs/reminder-agent.log"
-
-SEND_SCRIPT = """
-on run {phone, message}
-    tell application "Messages"
-        send message to participant phone of (first account whose service type = iMessage)
-    end tell
-end run
-"""
 
 
 def ask_claude() -> str:
@@ -53,18 +47,20 @@ def ask_claude() -> str:
     return result.stdout.strip()
 
 
-def send_text(phone: str, message: str) -> None:
-    subprocess.run(["osascript", "-e", SEND_SCRIPT, phone, message], check=True, timeout=60)
+def send_text(token: str, chat_id: str, message: str) -> None:
+    data = urlencode({"chat_id": chat_id, "text": message}).encode()
+    urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30).close()
 
 
 def main() -> None:
-    phone = os.environ["REMINDER_PHONE"]
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    chat_id = os.environ["TELEGRAM_CHAT_ID"]
     try:
         message = ask_claude()
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr)
         message = FAILED
-    send_text(phone, message)
+    send_text(token, chat_id, message)
 
 
 if __name__ == "__main__":
