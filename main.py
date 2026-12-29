@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode
@@ -13,6 +14,16 @@ ROOT = Path(__file__).parent
 REMINDERS = ROOT / "reminders.txt"
 CALENDAR = "mcp__claude_ai_Google_Calendar__"
 FAILED = "reminder-agent broke this morning. Check ~/Library/Logs/reminder-agent.log"
+
+
+def wait_until_awake() -> None:
+    # A sleeping Mac wakes for a few seconds at a time with graphics off. launchd can start
+    # this job then, and the calendar connection dies when the Mac goes back to sleep.
+    command = ["pmset", "-g", "systemstate"]
+    while "Graphics" not in subprocess.run(
+        command, capture_output=True, text=True, check=True
+    ).stdout:
+        time.sleep(30)
 
 
 def ask_claude(message: str, prompt: str, tools: str = "") -> str:
@@ -92,6 +103,7 @@ def morning_message(reminders: list[str]) -> str:
 def main() -> None:
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     chat_id = os.environ["TELEGRAM_CHAT_ID"]
+    wait_until_awake()
     due = due_reminders()
     try:
         message = morning_message(due)

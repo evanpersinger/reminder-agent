@@ -2,6 +2,7 @@
 
 import io
 import json
+import subprocess
 from datetime import datetime, timedelta
 
 import pytest
@@ -39,8 +40,22 @@ def sent(monkeypatch, tmp_path) -> list[str]:
     for module in (main, inbox):
         monkeypatch.setattr(module, "REMINDERS", tmp_path / "reminders.txt")
         monkeypatch.setattr(module, "send_text", lambda token, chat, text: messages.append(text))
+    monkeypatch.setattr(main, "wait_until_awake", lambda: None)
     fake_texts(monkeypatch)
     return messages
+
+
+def test_waits_until_the_mac_is_fully_awake(monkeypatch):
+    states = iter(["CPU Network", "CPU Network", "CPU Graphics Audio Network"])
+    naps: list[int] = []
+    monkeypatch.setattr(
+        main.subprocess,
+        "run",
+        lambda command, **kwargs: subprocess.CompletedProcess(command, 0, stdout=next(states)),
+    )
+    monkeypatch.setattr(main.time, "sleep", naps.append)
+    main.wait_until_awake()
+    assert len(naps) == 2
 
 
 def test_saves_a_reminder_i_text(monkeypatch, sent):
