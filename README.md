@@ -77,4 +77,4 @@ rm ~/Library/LaunchAgents/com.evan.reminder-agent.plist
 
 For the other one, use `com.evan.reminder-agent-inbox` in the same commands.
 
-If the Mac is asleep, both catch up on wake. If it's shut down at 7, that day's message is skipped. Telegram drops texts nobody has picked up after 24 hours. Errors go to `~/Library/Logs/reminder-agent.log`.
+If the Mac is asleep, both catch up on wake. The morning message waits for a full wake, so if the lid is closed at 7, it comes when I open it. If it's shut down at 7, that day's message is skipped. Telegram drops texts nobody has picked up after 24 hours. Errors go to `~/Library/Logs/reminder-agent.log`.
